@@ -83,7 +83,12 @@ jobs:
           scp dist/mcc-*.jar "$VPS_USER@$VPS_HOST:~/asp-dev/plugins/"
           scp dist/mcc-*.jar "$VPS_USER@$VPS_HOST:/var/www/downloads/minecraft/plugins/mcc/snapshots/"
           ssh "$VPS_USER@$VPS_HOST" '
+            pid=""
+            for p in $(pgrep -f "^java .*asp\.jar"); do
+              [ "$(readlink /proc/$p/cwd)" = "$HOME/asp-dev" ] && pid=$p
+            done
+            [ -n "$pid" ] || { echo "Processus du serveur asp-dev introuvable"; exit 1; }
             screen -S pasp-dev -p 0 -X stuff "restart\r"
-            for i in $(seq 120); do pgrep -f "^java .*asp\.jar" > /dev/null || break; sleep 1; done
+            timeout 120 tail --pid="$pid" -f /dev/null
             screen -S pasp-dev -p 0 -X stuff "java -Xms2G -Xmx5G -jar ./asp.jar -nogui\r"
           '

@@ -81,7 +81,7 @@ jobs:
             rm -f ~/asp-dev/plugins/mcc-*.jar
           "
           scp dist/mcc-*.jar "$VPS_USER@$VPS_HOST:~/asp-dev/plugins/"
-          scp dist/mcc-*.jar "$VPS_USER@$VPS_HOST:/var/www/downloads/minecraft/plugins/MCC/snapshots/"
+          scp dist/mcc-*.jar "$VPS_USER@$VPS_HOST:/var/www/downloads/minecraft/plugins/mcc/snapshots/"
           ssh "$VPS_USER@$VPS_HOST" '
             screen -S pasp-dev -p 0 -X stuff "restart\r"
             for i in $(seq 120); do pgrep -f "^java .*asp\.jar" > /dev/null || break; sleep 1; done
